@@ -31,6 +31,9 @@ typedef struct app_state {
     ds_job job;
     ds_player *player;
     ds_beam beam;        /* the border comet while a job runs */
+    char last_method[8];  /* "POST" */
+    char last_path[64];   /* "/v1/tools/tts" */
+    bool has_last;
 
     int page;
 

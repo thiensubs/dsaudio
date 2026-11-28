@@ -19,7 +19,7 @@
 #endif
 
 #define DS_BEAM_ARC 0.36f     /* comet length as a fraction of one lap */
-#define DS_BEAM_SEGMENTS 18
+#define DS_BEAM_SEGMENTS 36
 #define DS_BEAM_LINE 2.0f
 
 void ds_beam_init(ds_beam *b) {
@@ -114,12 +114,12 @@ void ds_beam_draw(cui_ctx *ui, const ds_beam *b, cui_rect rect, cui_color accent
     /* three glow passes then the crisp line, tail to head */
     /* A comet of roughly the same visual length whatever the shape: a fixed
      * fraction would swallow a whole long edge and read as an outline. */
-    float frac = 620.0f / perimeter;
+    float frac = 320.0f / perimeter;
     if (frac < 0.18f) frac = 0.18f;
     if (frac > 0.5f) frac = 0.5f;
 
-    static const float widths[3] = { DS_BEAM_LINE * 6.0f, DS_BEAM_LINE * 3.5f, DS_BEAM_LINE * 2.0f };
-    static const float gains[3] = { 0.16f, 0.24f, 0.42f };
+    static const float widths[3] = { DS_BEAM_LINE * 3.0f, DS_BEAM_LINE * 1.7f, DS_BEAM_LINE * 1.0f };
+    static const float gains[3] = { 0.10f, 0.16f, 0.30f };
     /* `phase` is a fraction of one lap; the border maths want points. */
     float head_at = b->phase * perimeter;
 
@@ -140,7 +140,7 @@ void ds_beam_draw(cui_ctx *ui, const ds_beam *b, cui_rect rect, cui_color accent
 
             float tm = (t0 + t1) * 0.5f;
             cui_color color = cui_mix(accent, head, tm);
-            float bell = powf(sinf((float)M_PI * tm), 0.6f);   /* dimmer at both ends */
+            float bell = powf(sinf((float)M_PI * tm), 1.6f);   /* a clear head, a fading tail */
             color = cui_alpha(color, b->alpha * gain * bell);
 
             cui_vec2 pts[2] = {
@@ -170,26 +170,43 @@ static void ds_beam_pill_paint(cui_ctx *ui, cui_rect rect, void *user) {
     if (!pill || !pill->beam) return;
     ds_beam_frame(pill->beam, pill->beam->active, ds_now_sec());
 
-    cui_color surface = cui_color_of(ui, CUI_COLOR_SURFACE_MUTED);
-    cui_draw_rect(ui, rect, CUI_CORNERS(rect.h * 0.5f), surface);
+    /* container: muted fill and a hairline so it reads as one surface */
+    cui_corners rad = CUI_CORNERS(rect.h * 0.5f);
+    cui_draw_rect(ui, rect, rad, cui_color_of(ui, CUI_COLOR_SURFACE_MUTED));
+    cui_draw_rect_border(ui, rect, rad,
+                         (cui_color){ 0, 0, 0, 0 },
+                         cui_alpha(cui_color_of(ui, CUI_COLOR_BORDER_SUBTLE), 0.9f), 1.0f);
+
     if (pill->beam->alpha > 0.001f) {
         ds_beam_draw(ui, pill->beam, rect, cui_color_of(ui, CUI_COLOR_ACCENT));
     }
 
     float x = rect.x + 14.0f;
-    float baseline = rect.y + rect.h * 0.5f;
+    float top = rect.y + (rect.h - 17.0f) * 0.5f;   /* metrics height at size 12 */
     if (pill->label && pill->label[0]) {
         cui_text_metrics m = cui_measure_text(ui, CUI_FONT_BODY, 12, pill->label, -1);
-        cui_draw_text(ui, CUI_FONT_BODY, 12,
-                      (cui_vec2){ x, baseline - m.descent },
+        cui_draw_text(ui, CUI_FONT_BODY, 12, (cui_vec2){ x, top },
                       cui_color_of(ui, CUI_COLOR_TEXT_SECONDARY), pill->label, -1);
         x += m.width + 10.0f;
     }
-    cui_text_metrics m = cui_measure_text(ui, CUI_FONT_MONO, 12, pill->value ? pill->value : "",
-                                          -1);
-    cui_draw_text(ui, CUI_FONT_MONO, 12,
-                  (cui_vec2){ x, baseline - m.descent },
-                  cui_color_of(ui, CUI_COLOR_FOREGROUND), pill->value ? pill->value : "", -1);
+    const char *value = pill->value ? pill->value : "";
+    cui_text_metrics m = cui_measure_text(ui, CUI_FONT_MONO, 12, value, -1);
+    float room = rect.x + rect.w - 14.0f - x;
+    char fitted[160];
+    if (m.width > room && room > 24.0f) {
+        /* cut and mark with an ellipsis rather than spilling past the pill */
+        int keep = (int)strlen(value);
+        while (keep > 1) {
+            snprintf(fitted, sizeof fitted, "%.*s", keep, value);
+            if (cui_measure_text(ui, CUI_FONT_MONO, 12, fitted, -1).width <= room - 9.0f) break;
+            keep--;
+        }
+        strncat(fitted, "\xE2\x80\xA6", sizeof fitted - strlen(fitted) - 1);
+        value = fitted;
+        m = cui_measure_text(ui, CUI_FONT_MONO, 12, value, -1);
+    }
+    cui_draw_text(ui, CUI_FONT_MONO, 12, (cui_vec2){ x, top },
+                  cui_color_of(ui, CUI_COLOR_FOREGROUND), value, -1);
 }
 
 void ds_beam_pill_draw(cui_ctx *ui, const char *id, float height, const ds_beam_pill *pill) {

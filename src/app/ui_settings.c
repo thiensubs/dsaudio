@@ -73,11 +73,21 @@ void ui_settings(cui_ctx *ui, app_state *a) {
                       .placeholder = "https://api.deepseek.com"))
             a->set_dirty = true;
 
-        /* The endpoint every call goes to, beaming while one is in flight. */
+        /* What a call actually goes out to -- not a repeat of the field above,
+           which may hold an unsaved edit. */
         a->beam.active = ds_job_is_running(&a->job);
-        ds_beam_pill base_pill = { NULL, a->cfg.base_url[0] ? a->cfg.base_url : "-",
-                                   &a->beam };
-        ds_beam_pill_draw(ui, "base-url-pill", 24, &base_pill);
+        /* the canvas paints after this function returns, so the text has to
+           come from frame memory rather than the stack */
+        char *call = cui_frame_alloc(ui, 256);
+        if (call) {
+            if (a->has_last)
+                snprintf(call, 256, "%s %s%s", a->last_method, a->cfg.base_url,
+                         a->last_path);
+            else
+                snprintf(call, 256, "%s", ds_i18n("mcp.not_run"));
+        }
+        ds_beam_pill base_pill = { ds_i18n("settings.base"), call, &a->beam };
+        ds_beam_pill_draw(ui, "base-url-pill", 26, &base_pill);
 
         cui_row(ui, .gap = 8) {
             if (cui_input(ui, "out-dir", a->set_out, sizeof a->set_out,

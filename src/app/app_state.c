@@ -19,6 +19,9 @@ void app_state_request_tts(app_state *a) {
     if (ds_job_is_running(&a->job)) return;
     const char *voice = a->tts_voice == 1 ? "tide" : "stella";
     const char *format = a->tts_format == 1 ? "pcm" : "wav";
+    snprintf(a->last_method, sizeof a->last_method, "%s", "POST");
+    snprintf(a->last_path, sizeof a->last_path, "%s", "/v1/tools/tts");
+    a->has_last = true;
     ds_job_start_tts(&a->job, &a->cfg, a->tts_text, voice, format, a->tts_filter);
     a->tts_dirty = false;
     app_state_set_status(a, "generating...");
@@ -27,6 +30,9 @@ void app_state_request_tts(app_state *a) {
 void app_state_request_asr(app_state *a) {
     if (ds_job_is_running(&a->job)) return;
     if (!a->asr_path[0]) return;
+    snprintf(a->last_method, sizeof a->last_method, "%s", "POST");
+    snprintf(a->last_path, sizeof a->last_path, "%s", "/v1/tools/asr");
+    a->has_last = true;
     ds_job_start_asr(&a->job, &a->cfg, a->asr_path);
     app_state_set_status(a, "transcribing...");
 }
