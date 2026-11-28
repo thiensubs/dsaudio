@@ -10,6 +10,8 @@
 
 #include "../core/ds_i18n.h"
 
+#include "beam.h"
+
 static const char *kDefVoices[] = { "Stella", "Tide" };
 static const char *kDefFormats[] = { "WAV", "PCM" };
 /* endonyms: each language names itself */
@@ -70,6 +72,12 @@ void ui_settings(cui_ctx *ui, app_state *a) {
                       .label = ds_i18n("settings.base"),
                       .placeholder = "https://api.deepseek.com"))
             a->set_dirty = true;
+
+        /* The endpoint every call goes to, beaming while one is in flight. */
+        a->beam.active = ds_job_is_running(&a->job);
+        ds_beam_pill base_pill = { NULL, a->cfg.base_url[0] ? a->cfg.base_url : "-",
+                                   &a->beam };
+        ds_beam_pill_draw(ui, "base-url-pill", 24, &base_pill);
 
         cui_row(ui, .gap = 8) {
             if (cui_input(ui, "out-dir", a->set_out, sizeof a->set_out,

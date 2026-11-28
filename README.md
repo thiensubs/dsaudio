@@ -109,11 +109,14 @@ dsaudio                           # the window
 ```
 
 While a job runs -- TTS, ASR or a key check -- a comet with a soft glow runs
-around a track under the action row and fades out when the result lands. It is
-the idea from [border-beam-ios](https://github.com/ismnoiet/border-beam-ios)
-(MIT), redrawn with CUI's own primitives because CUI has no z-order: distance
-along the edge, not angle, so the comet's ends stay perpendicular to the border
-and corners come out round. Under Reduce Motion it holds a still frame.
+around the border of the thing doing the work: the `POST /v1/tools/tts` and
+`POST /v1/tools/asr` endpoint rows on Speech and Transcribe, and the effective
+base URL shown under the Base URL field in Settings. It fades out when the result
+lands. It is the idea from
+[border-beam-ios](https://github.com/ismnoiet/border-beam-ios) (MIT), redrawn with
+CUI's own primitives because CUI has no z-order and only paints from a canvas:
+distance along the edge, not angle, so the comet's ends stay perpendicular to the
+border and corners come out round. Under Reduce Motion it holds a still frame.
 
 The key is resolved in this order:
 

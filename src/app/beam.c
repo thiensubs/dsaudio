@@ -164,3 +164,35 @@ void ds_beam_paint(cui_ctx *ui, cui_rect rect, void *user) {
     ds_beam_frame(host->beam, host->beam->active, ds_now_sec());
     ds_beam_draw(ui, host->beam, rect, cui_color_of(ui, CUI_COLOR_ACCENT));
 }
+
+static void ds_beam_pill_paint(cui_ctx *ui, cui_rect rect, void *user) {
+    ds_beam_pill *pill = (ds_beam_pill *)user;
+    if (!pill || !pill->beam) return;
+    ds_beam_frame(pill->beam, pill->beam->active, ds_now_sec());
+
+    cui_color surface = cui_color_of(ui, CUI_COLOR_SURFACE_MUTED);
+    cui_draw_rect(ui, rect, CUI_CORNERS(rect.h * 0.5f), surface);
+    if (pill->beam->alpha > 0.001f) {
+        ds_beam_draw(ui, pill->beam, rect, cui_color_of(ui, CUI_COLOR_ACCENT));
+    }
+
+    float x = rect.x + 14.0f;
+    float baseline = rect.y + rect.h * 0.5f;
+    if (pill->label && pill->label[0]) {
+        cui_text_metrics m = cui_measure_text(ui, CUI_FONT_BODY, 12, pill->label, -1);
+        cui_draw_text(ui, CUI_FONT_BODY, 12,
+                      (cui_vec2){ x, baseline - m.descent },
+                      cui_color_of(ui, CUI_COLOR_TEXT_SECONDARY), pill->label, -1);
+        x += m.width + 10.0f;
+    }
+    cui_text_metrics m = cui_measure_text(ui, CUI_FONT_MONO, 12, pill->value ? pill->value : "",
+                                          -1);
+    cui_draw_text(ui, CUI_FONT_MONO, 12,
+                  (cui_vec2){ x, baseline - m.descent },
+                  cui_color_of(ui, CUI_COLOR_FOREGROUND), pill->value ? pill->value : "", -1);
+}
+
+void ds_beam_pill_draw(cui_ctx *ui, const char *id, float height, const ds_beam_pill *pill) {
+    cui_canvas(ui, id, CUI_FILL, CUI_PX(height), ds_beam_pill_paint,
+               (void *)pill, sizeof *pill);
+}

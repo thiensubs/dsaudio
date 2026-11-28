@@ -1,6 +1,8 @@
 // ui_tts.c - the text to speech workbench.
 #include "app_state.h"
 
+#include "beam.h"
+
 #include "../core/ds_i18n.h"
 
 #include <cui/cui.h>
@@ -173,12 +175,9 @@ void ui_tts(cui_ctx *ui, app_state *a) {
             cui_badge(ui, ds_i18n("tts.edited"), .tone = CUI_TONE_WARNING, .dot = true);
         cui_badge(ui, a->status, .tone = CUI_TONE_NEUTRAL);
     }
-    cui_row(ui, .gap = 6, .align = CUI_ALIGN_CENTER) {
-        cui_text(ui, "DeepSeek", .color = CUI_COLOR_TEXT_SECONDARY);
-        cui_code(ui, "/v1/tools/tts");
-        cui_text(ui, "POST", .font = CUI_FONT_MONO, .size = 11,
-                 .color = CUI_COLOR_TEXT_SECONDARY);
-    }
+    a->beam.active = ds_job_is_running(&a->job);
+    ds_beam_pill tts_pill = { "DeepSeek", "POST /v1/tools/tts", &a->beam };
+    ds_beam_pill_draw(ui, "tts-endpoint", 26, &tts_pill);
     cui_secondary(ui, ds_i18n("tts.subtitle"));
 
     cui_card(ui, .id = "tts-editor-card", .width = CUI_FILL, .gap = 12) {
@@ -220,11 +219,6 @@ void ui_tts(cui_ctx *ui, app_state *a) {
                 app_state_request_tts(a);
             cui_tooltip(ui, "Ctrl G");
         }
-
-        /* A capsule track that carries the comet while a job runs. */
-        a->beam.active = ds_job_is_running(&a->job);
-        ds_beam_host host = { &a->beam };
-        cui_canvas(ui, "tts-beam", CUI_FILL, CUI_PX(26), ds_beam_paint, &host, sizeof host);
         if (over)
             cui_alert(ui, ds_i18n("tts.over_limit"),
                       .description = ds_i18n("tts.over_limit_desc"),

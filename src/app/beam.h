@@ -38,4 +38,14 @@ typedef struct ds_beam_host { ds_beam *beam; } ds_beam_host;
 /* `cui_canvas` paint callback: advances and draws. */
 void ds_beam_paint(cui_ctx *ui, cui_rect rect, void *user);
 
+/* A pill that carries the beam on its own border: the endpoint row (Speech,
+   Transcribe) and the effective base URL (Settings). `label` may be NULL. */
+typedef struct ds_beam_pill {
+    const char *label;
+    const char *value;
+    ds_beam *beam;
+} ds_beam_pill;
+
+void ds_beam_pill_draw(cui_ctx *ui, const char *id, float height, const ds_beam_pill *pill);
+
 #endif

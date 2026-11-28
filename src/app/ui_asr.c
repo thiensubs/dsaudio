@@ -1,6 +1,8 @@
 // ui_asr.c - the speech to text workbench.
 #include "app_state.h"
 
+#include "beam.h"
+
 #include "../core/ds_i18n.h"
 
 #include <cui/cui.h>
@@ -93,11 +95,6 @@ static void file_card(cui_ctx *ui, app_state *a) {
                 app_state_request_asr(a);
             cui_tooltip(ui, "Ctrl T");
         }
-
-        /* The same track on the transcribe side. */
-        a->beam.active = ds_job_is_running(&a->job);
-        ds_beam_host host = { &a->beam };
-        cui_canvas(ui, "asr-beam", CUI_FILL, CUI_PX(26), ds_beam_paint, &host, sizeof host);
     }
 }
 
@@ -189,12 +186,9 @@ void ui_asr(cui_ctx *ui, app_state *a) {
         cui_spacer(ui);
         cui_badge(ui, a->status, .tone = CUI_TONE_NEUTRAL);
     }
-    cui_row(ui, .gap = 6, .align = CUI_ALIGN_CENTER) {
-        cui_text(ui, "DeepSeek", .color = CUI_COLOR_TEXT_SECONDARY);
-        cui_code(ui, "/v1/tools/asr");
-        cui_text(ui, "POST", .font = CUI_FONT_MONO, .size = 11,
-                 .color = CUI_COLOR_TEXT_SECONDARY);
-    }
+    a->beam.active = ds_job_is_running(&a->job);
+    ds_beam_pill asr_pill = { "DeepSeek", "POST /v1/tools/asr", &a->beam };
+    ds_beam_pill_draw(ui, "asr-endpoint", 26, &asr_pill);
     cui_secondary(ui, ds_i18n("asr.subtitle"));
 
     file_card(ui, a);
