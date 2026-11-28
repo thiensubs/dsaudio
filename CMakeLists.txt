@@ -19,6 +19,13 @@ set(CUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory(vendor/CUI)
 include(${CMAKE_CURRENT_SOURCE_DIR}/vendor/CUI/cmake/CuiApp.cmake)
 
+# The border comet: a standalone CUI package, vendored here.
+# scripts/sync-cui-beam.sh refreshes it from the sibling cui-beam checkout.
+set(CUI_BEAM_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(CUI_BEAM_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(CUI_BEAM_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+add_subdirectory(vendor/cui-beam)
+
 # libcurl: the system copy first (so a release binary runs on a clean machine),
 # Homebrew's only when the system has no development headers.
 find_package(CURL QUIET)
@@ -81,14 +88,15 @@ target_link_libraries(dsaudio-cli PRIVATE ds_core)
 add_executable(dsaudio
     src/app/main.c
     src/app/fonts_fallback.c
-    src/app/beam.c
     src/app/app_state.c
     src/app/ui_tts.c
     src/app/ui_asr.c
     src/app/ui_settings.c
     src/app/ui_mcp.c)
 target_include_directories(dsaudio PRIVATE src/app)
-target_link_libraries(dsaudio PRIVATE ds_core cui::cui)
+# cui::beam re-exports cui::cui; naming CUI again would put libcui.a on the
+# link line twice and ld would warn about the duplicate archive.
+target_link_libraries(dsaudio PRIVATE ds_core cui::beam)
 cui_app_target(dsaudio)
 
 # --- MCP server --------------------------------------------------------------

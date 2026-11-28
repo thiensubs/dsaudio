@@ -1,7 +1,7 @@
 // ui_asr.c - the speech to text workbench.
 #include "app_state.h"
 
-#include "beam.h"
+#include <cui/cui_beam.h>
 
 #include "../core/ds_i18n.h"
 
@@ -187,8 +187,8 @@ void ui_asr(cui_ctx *ui, app_state *a) {
         cui_badge(ui, a->status, .tone = CUI_TONE_NEUTRAL);
     }
     a->beam.active = ds_job_is_running(&a->job);
-    ds_beam_pill asr_pill = { "DeepSeek", "POST /v1/tools/asr", &a->beam };
-    ds_beam_pill_draw(ui, "asr-endpoint", 26, &asr_pill);
+    cui_beam_chip asr_pill = { .label = "DeepSeek", .value = "POST /v1/tools/asr", .beam = &a->beam };
+    cui_beam_chip_draw(ui, "asr-endpoint", 26, &asr_pill);
     cui_secondary(ui, ds_i18n("asr.subtitle"));
 
     file_card(ui, a);

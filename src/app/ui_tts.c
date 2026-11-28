@@ -1,7 +1,7 @@
 // ui_tts.c - the text to speech workbench.
 #include "app_state.h"
 
-#include "beam.h"
+#include <cui/cui_beam.h>
 
 #include "../core/ds_i18n.h"
 
@@ -176,8 +176,8 @@ void ui_tts(cui_ctx *ui, app_state *a) {
         cui_badge(ui, a->status, .tone = CUI_TONE_NEUTRAL);
     }
     a->beam.active = ds_job_is_running(&a->job);
-    ds_beam_pill tts_pill = { "DeepSeek", "POST /v1/tools/tts", &a->beam };
-    ds_beam_pill_draw(ui, "tts-endpoint", 26, &tts_pill);
+    cui_beam_chip tts_pill = { .label = "DeepSeek", .value = "POST /v1/tools/tts", .beam = &a->beam };
+    cui_beam_chip_draw(ui, "tts-endpoint", 26, &tts_pill);
     cui_secondary(ui, ds_i18n("tts.subtitle"));
 
     cui_card(ui, .id = "tts-editor-card", .width = CUI_FILL, .gap = 12) {

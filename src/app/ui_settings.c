@@ -10,7 +10,7 @@
 
 #include "../core/ds_i18n.h"
 
-#include "beam.h"
+#include <cui/cui_beam.h>
 
 static const char *kDefVoices[] = { "Stella", "Tide" };
 static const char *kDefFormats[] = { "WAV", "PCM" };
@@ -86,8 +86,8 @@ void ui_settings(cui_ctx *ui, app_state *a) {
             else
                 snprintf(call, 256, "%s", ds_i18n("mcp.not_run"));
         }
-        ds_beam_pill base_pill = { ds_i18n("settings.base"), call, &a->beam };
-        ds_beam_pill_draw(ui, "base-url-pill", 26, &base_pill);
+        cui_beam_chip base_pill = { .label = ds_i18n("settings.base"), .value = call, .beam = &a->beam };
+        cui_beam_chip_draw(ui, "base-url-pill", 26, &base_pill);
 
         cui_row(ui, .gap = 8) {
             if (cui_input(ui, "out-dir", a->set_out, sizeof a->set_out,

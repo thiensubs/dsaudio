@@ -117,6 +117,9 @@ lands. It is the idea from
 CUI's own primitives because CUI has no z-order and only paints from a canvas:
 distance along the edge, not angle, so the comet's ends stay perpendicular to the
 border and corners come out round. Under Reduce Motion it holds a still frame.
+It is not app code any more: the comet is the standalone **cui-beam** package
+(`vendor/cui-beam`, refreshed with `scripts/sync-cui-beam.sh`), usable from any
+CUI app as `cui::beam` with its own example, tests and a generated demo gif.
 
 The key is resolved in this order:
 

@@ -7,7 +7,7 @@
 #include "../core/ds_config.h"
 #include "../core/ds_job.h"
 
-#include "beam.h"
+#include <cui/cui_beam.h>
 #include "../core/ds_log.h"
 #include "../core/ds_player.h"
 #include "../core/ds_tts.h"
@@ -30,8 +30,7 @@ typedef struct app_state {
     ds_config cfg;
     ds_job job;
     ds_player *player;
-    ds_beam beam;        /* the border comet while a job runs */
-    char last_method[8];  /* "POST" */
+    cui_beam beam;       /* the border comet while a job runs */    char last_method[8];  /* "POST" */
     char last_path[64];   /* "/v1/tools/tts" */
     bool has_last;
 
