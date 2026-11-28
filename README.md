@@ -108,6 +108,13 @@ dsaudio-cli asr clip.wav           # -> transcript on stdout
 dsaudio                           # the window
 ```
 
+While a job runs -- TTS, ASR or a key check -- a comet with a soft glow runs
+around a track under the action row and fades out when the result lands. It is
+the idea from [border-beam-ios](https://github.com/ismnoiet/border-beam-ios)
+(MIT), redrawn with CUI's own primitives because CUI has no z-order: distance
+along the edge, not angle, so the comet's ends stay perpendicular to the border
+and corners come out round. Under Reduce Motion it holds a still frame.
+
 The key is resolved in this order:
 
 1. `$DEEPSEEK_API_KEY`, and `$DEEPSEEK_BASE_URL` for the endpoint

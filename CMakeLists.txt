@@ -81,6 +81,7 @@ target_link_libraries(dsaudio-cli PRIVATE ds_core)
 add_executable(dsaudio
     src/app/main.c
     src/app/fonts_fallback.c
+    src/app/beam.c
     src/app/app_state.c
     src/app/ui_tts.c
     src/app/ui_asr.c

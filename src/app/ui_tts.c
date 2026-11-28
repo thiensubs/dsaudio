@@ -220,6 +220,11 @@ void ui_tts(cui_ctx *ui, app_state *a) {
                 app_state_request_tts(a);
             cui_tooltip(ui, "Ctrl G");
         }
+
+        /* A capsule track that carries the comet while a job runs. */
+        a->beam.active = ds_job_is_running(&a->job);
+        ds_beam_host host = { &a->beam };
+        cui_canvas(ui, "tts-beam", CUI_FILL, CUI_PX(26), ds_beam_paint, &host, sizeof host);
         if (over)
             cui_alert(ui, ds_i18n("tts.over_limit"),
                       .description = ds_i18n("tts.over_limit_desc"),

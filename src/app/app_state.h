@@ -6,6 +6,8 @@
 #include "../core/ds_audio.h"
 #include "../core/ds_config.h"
 #include "../core/ds_job.h"
+
+#include "beam.h"
 #include "../core/ds_log.h"
 #include "../core/ds_player.h"
 #include "../core/ds_tts.h"
@@ -28,6 +30,7 @@ typedef struct app_state {
     ds_config cfg;
     ds_job job;
     ds_player *player;
+    ds_beam beam;        /* the border comet while a job runs */
 
     int page;
 

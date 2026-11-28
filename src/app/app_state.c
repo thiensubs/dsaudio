@@ -86,6 +86,7 @@ void app_state_init(app_state *a) {
     a->set_peaks = a->cfg.peaks;
     a->set_language = ds_language_index(a->cfg.language);
     ds_i18n_set(a->set_language >= 0 ? a->set_language : DS_LANG_EN);
+    ds_beam_init(&a->beam);
 
     char masked[128];
     ds_config_mask_key(&a->cfg, masked, sizeof masked);

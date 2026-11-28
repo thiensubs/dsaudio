@@ -93,6 +93,11 @@ static void file_card(cui_ctx *ui, app_state *a) {
                 app_state_request_asr(a);
             cui_tooltip(ui, "Ctrl T");
         }
+
+        /* The same track on the transcribe side. */
+        a->beam.active = ds_job_is_running(&a->job);
+        ds_beam_host host = { &a->beam };
+        cui_canvas(ui, "asr-beam", CUI_FILL, CUI_PX(26), ds_beam_paint, &host, sizeof host);
     }
 }
 
