@@ -47,12 +47,17 @@ fi
 
 if ! $check; then
   version=$(sed -n 's/^project(cui_beam VERSION \([0-9.]*\).*/\1/p' "$src/CMakeLists.txt")
+  # macOS ships shasum, Linux ships sha256sum; neither is universal.
+  if command -v shasum >/dev/null 2>&1; then
+    hash=$( (cd "$src" && cat $files) | shasum -a 256 )
+  else
+    hash=$( (cd "$src" && cat $files) | sha256sum )
+  fi
   {
     echo "source  $src"
     echo "version $version"
     echo "synced  $(date +%Y-%m-%d)"
-    # shellcheck disable=SC2086
-    (cd "$src" && cat $files | shasum -a 256 | sed 's/^/sha256 /')
+    echo "$hash" | sed 's/^/sha256 /'
   } > "$dst/UPSTREAM"
   echo "vendored cui-beam $version -> vendor/cui-beam"
 else
